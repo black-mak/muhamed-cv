@@ -16,7 +16,7 @@ import CommandPalette from "@/components/CommandPalette";
 import { profile, STUDIO_URL } from "@/lib/data";
 import { Analytics } from "@vercel/analytics/react";
 
-const SITE_URL = "https://black-mak.github.io/cv";
+const SITE_URL = "https://black-mak.github.io/muhamed-cv";
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),

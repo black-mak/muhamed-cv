@@ -1,6 +1,6 @@
 /** @type {import('next').NextConfig} */
 const isPages = process.env.GITHUB_ACTIONS === "true";
-const basePath = isPages ? "/cv" : "";
+const basePath = isPages ? "/muhamed-cv" : "";
 
 const nextConfig = {
   reactStrictMode: true,

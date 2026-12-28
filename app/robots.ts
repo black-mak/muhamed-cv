@@ -5,7 +5,7 @@ export const dynamic = "force-static";
 export default function robots(): MetadataRoute.Robots {
   return {
     rules: { userAgent: "*", allow: "/" },
-    sitemap: "https://black-mak.github.io/cv/sitemap.xml",
-    host: "https://black-mak.github.io/cv",
+    sitemap: "https://black-mak.github.io/muhamed-cv/sitemap.xml",
+    host: "https://black-mak.github.io/muhamed-cv",
   };
 }
