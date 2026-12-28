@@ -1,52 +1,44 @@
 import type { Config } from "tailwindcss";
 
-const config: Config = {
-  content: [
-    "./app/**/*.{ts,tsx}",
-    "./components/**/*.{ts,tsx}",
-    "./lib/**/*.{ts,tsx}",
-  ],
+const channel = (name: string) => `rgb(var(--${name}-c) / <alpha-value>)`;
+
+export default {
+  content: ["./app/**/*.{ts,tsx}", "./components/**/*.{ts,tsx}"],
+  // The sites have their own .container (base.css); the built-in one would win.
+  corePlugins: { container: false },
   theme: {
+    // Timings are tokens. There is no numeric scale to hardcode from.
+    transitionDuration: {
+      DEFAULT: "var(--dur-quick)",
+      instant: "var(--dur-instant)",
+      quick: "var(--dur-quick)",
+      base: "var(--dur-base)",
+      slow: "var(--dur-slow)",
+      cinema: "var(--dur-cinema)",
+    },
+    transitionTimingFunction: {
+      DEFAULT: "var(--ease-out)",
+      out: "var(--ease-out)",
+      "in-out": "var(--ease-in-out)",
+      spring: "var(--spring-hover)",
+    },
     extend: {
       colors: {
-        bg: "var(--bg)",
-        surface: "var(--surface)",
-        "surface-2": "var(--surface-2)",
-        ink: "var(--ink)",
-        muted: "var(--muted)",
-        faint: "var(--faint)",
-        line: "var(--line)",
-        "line-strong": "var(--line-strong)",
-        seal: "var(--seal)",
+        ink: channel("ink"),
+        muted: channel("muted"),
+        faint: channel("faint"),
+        bg: channel("bg"),
+        surface: channel("surface"),
+        "surface-2": channel("surface-2"),
+        seal: channel("seal"),
+        line: "rgb(var(--line-c) / calc(var(--line-a) * <alpha-value>))",
+        "line-strong": "rgb(var(--line-c) / calc(var(--line-strong-a) * <alpha-value>))",
       },
       fontFamily: {
-        sans: ["var(--font-signate)", "Helvetica Neue", "Arial", "sans-serif"],
+        sans: ["var(--font-body)", "Helvetica Neue", "Arial", "sans-serif"],
         mono: ["var(--font-mono)", "ui-monospace", "monospace"],
-        ar: ["var(--font-ar)", "Arial", "sans-serif"],
-      },
-      maxWidth: {
-        container: "1380px",
-      },
-      transitionTimingFunction: {
-        signature: "cubic-bezier(0.22, 1, 0.36, 1)",
-      },
-      keyframes: {
-        "seal-spin": {
-          from: { transform: "rotate(0deg)" },
-          to: { transform: "rotate(360deg)" },
-        },
-        marquee: {
-          "0%": { transform: "translateX(0%)" },
-          "100%": { transform: "translateX(-50%)" },
-        },
-      },
-      animation: {
-        "seal-spin": "seal-spin 16s linear infinite",
-        marquee: "marquee 38s linear infinite",
       },
     },
   },
   plugins: [],
-};
-
-export default config;
+} satisfies Config;
