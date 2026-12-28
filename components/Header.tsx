@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useEffect, useState } from "react";
 import { useI18n } from "@/lib/i18n";
 import { STUDIO_URL } from "@/lib/data";
@@ -27,6 +28,20 @@ export default function Header() {
   const [muted, setMuted] = useState(false);
   const menu = useDialog<HTMLDivElement>(open, () => setOpen(false));
 
+  // The sheet only exists below the xl breakpoint: never leave it open, and the
+  // page locked, behind a layout that cannot show it.
+  useEffect(() => {
+    const wide = window.matchMedia("(min-width: 1280px)");
+    const close = () => setOpen(false);
+    const heard = () => setMuted(sound.isMuted());
+    wide.addEventListener("change", close);
+    window.addEventListener("bm-sound", heard);
+    return () => {
+      wide.removeEventListener("change", close);
+      window.removeEventListener("bm-sound", heard);
+    };
+  }, []);
+
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 24);
     onScroll();
@@ -51,9 +66,9 @@ export default function Header() {
   const nav = (big: boolean) => (
     <>
       {LINKS.map((l) => (
-        <a
+        <Link
           key={l.id}
-          href={`#${l.id}`}
+          href={`/#${l.id}`}
           onClick={() => {
             sound.click("soft");
             setOpen(false);
@@ -66,7 +81,7 @@ export default function Header() {
           }
         >
           {t(l.key)}
-        </a>
+        </Link>
       ))}
       <a
         href={STUDIO_URL}
@@ -89,9 +104,9 @@ export default function Header() {
       }`}
     >
       <div className="container flex h-[76px] items-center justify-between gap-4">
-        <a href="#top" onClick={() => sound.click("soft")} aria-label="BLACK-MAK home">
+        <Link href="/#top" onClick={() => sound.click("soft")} aria-label="BLACK-MAK home">
           <BrandMark />
-        </a>
+        </Link>
 
         <nav className="hidden items-center gap-7 xl:flex" aria-label="Main navigation">
           {nav(false)}
@@ -112,9 +127,7 @@ export default function Header() {
           <button
             type="button"
             onClick={() => {
-              const next = sound.toggleMute();
-              setMuted(next);
-              if (!next) sound.click("crisp");
+              if (!sound.toggleMute()) sound.click("crisp");
             }}
             aria-pressed={!muted}
             aria-label={t("nav.sound")}
@@ -138,15 +151,15 @@ export default function Header() {
           >
             {t("lang.toggle")}
           </button>
-          <a
-            href="#contact"
+          <Link
+            href="/#contact"
             data-magnetic
             onClick={() => sound.click("crisp")}
             className="btn btn-light hidden min-h-[2.75rem] whitespace-nowrap px-5 py-2 md:inline-flex"
           >
             {t("nav.contact")}
             <Go />
-          </a>
+          </Link>
           <button
             type="button"
             onClick={() => {
@@ -186,10 +199,10 @@ export default function Header() {
           aria-label="Mobile navigation"
         >
           <div className="flex flex-col items-start">{nav(true)}</div>
-          <a href="#contact" onClick={() => setOpen(false)} className="btn btn-light w-full md:hidden">
+          <Link href="/#contact" onClick={() => setOpen(false)} className="btn btn-light w-full md:hidden">
             {t("nav.contact")}
             <Go />
-          </a>
+          </Link>
         </nav>
       </div>
     </header>

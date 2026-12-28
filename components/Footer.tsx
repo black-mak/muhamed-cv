@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useI18n } from "@/lib/i18n";
 import { profile, socials } from "@/lib/data";
 
@@ -11,9 +12,9 @@ export default function Footer() {
     <footer className="no-print overflow-hidden border-t border-line pt-[clamp(3rem,6vw,5rem)]">
       <div className="container flex flex-col justify-between gap-8 md:flex-row">
         <div>
-          <a href="#top" className="latin t-3">
+          <Link href="/#top" className="latin t-3">
             BLACK-MAK
-          </a>
+          </Link>
           <p className="mt-4 max-w-[42ch] text-muted">{t("footer.tagline")}</p>
         </div>
         <nav className="flex flex-wrap gap-x-7" aria-label="Social">

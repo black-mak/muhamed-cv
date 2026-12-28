@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useEffect, useState } from "react";
 import { useI18n } from "@/lib/i18n";
 import { profile } from "@/lib/data";
@@ -37,10 +38,10 @@ export default function Dock() {
         show ? "" : "translate-y-6 opacity-0"
       }`}
     >
-      <a href="#contact" onClick={() => sound.click("crisp")} className="btn btn-light">
+      <Link href="/#contact" onClick={() => sound.click("crisp")} className="btn btn-light">
         {t("nav.contact")}
         <Go />
-      </a>
+      </Link>
       <a
         href={`${profile.whatsapp}?text=${encodeURIComponent(t("wa.msg"))}`}
         target="_blank"
