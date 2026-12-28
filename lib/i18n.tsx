@@ -1,13 +1,11 @@
 "use client";
 
-import {
-  createContext,
-  useContext,
-  useEffect,
-  useState,
-  useCallback,
-} from "react";
+import { createContext, useCallback, useContext, useEffect, useLayoutEffect, useRef, useState } from "react";
+import { flushSync } from "react-dom";
 import type { Lang } from "./data";
+import { viewTransition } from "./transition";
+
+const useIsoLayoutEffect = typeof window === "undefined" ? useEffect : useLayoutEffect;
 
 // UI chrome strings only — long-form content lives (bilingual) in data.ts.
 const UI = {
@@ -18,6 +16,12 @@ const UI = {
   "nav.contact": { en: "Contact", ar: "تواصل" },
   "nav.studio": { en: "Studio", ar: "الاستوديو" },
   "lang.toggle": { en: "العربية", ar: "EN" },
+  "nav.work": { en: "Selected Marks", ar: "الأعمال" },
+  "nav.tooling": { en: "R&D Tooling", ar: "أدوات العمل" },
+  "nav.menu": { en: "Open menu", ar: "فتح القائمة" },
+  "nav.close": { en: "Close menu", ar: "إغلاق القائمة" },
+  "nav.sound": { en: "Sound", ar: "الصوت" },
+  "nav.palette": { en: "Command Menu", ar: "لوحة الأوامر" },
   "theme.toggle": { en: "Toggle theme", ar: "تبديل السمة" },
 
   "section.experience": { en: "Experience", ar: "الخبرة العملية" },
@@ -28,11 +32,11 @@ const UI = {
   "section.interests": { en: "Interests", ar: "الاهتمامات" },
   "section.connect": { en: "Connect", ar: "تواصل" },
 
-  "idx.about": { en: "01 / ABOUT", ar: "٠١ / نبذة" },
-  "idx.skills": { en: "03 / SKILLS", ar: "٠٣ / المهارات" },
-  "idx.experience": { en: "04 / EXPERIENCE", ar: "٠٤ / الخبرة" },
-  "idx.credentials": { en: "05 / CREDENTIALS", ar: "٠٥ / الشهادات" },
-  "idx.contact": { en: "06 / CONTACT", ar: "٠٦ / التواصل" },
+  "idx.about": { en: "About", ar: "نبذة" },
+  "idx.skills": { en: "Skills", ar: "المهارات" },
+  "idx.experience": { en: "Experience", ar: "الخبرة" },
+  "idx.credentials": { en: "Credentials", ar: "الشهادات" },
+  "idx.contact": { en: "Contact", ar: "التواصل" },
 
   "cred.note": {
     en: "Formal training and continuous learning that support the practice. Click any card to view the certificate.",
@@ -49,14 +53,10 @@ const UI = {
   "contact.phone": { en: "Phone · WhatsApp", ar: "الهاتف · واتساب" },
   "contact.whatsapp": { en: "WhatsApp", ar: "واتساب" },
   "contact.location": { en: "Location", ar: "الموقع" },
-  "contact.open": { en: "Open ↗", ar: "فتح ↗" },
-  "contact.instapay": { en: "Instapay · Egypt", ar: "إنستاباي · مصر" },
+  "contact.open": { en: "Open", ar: "فتح" },
   "contact.behance": { en: "Behance · Portfolio", ar: "بيهانس · الأعمال" },
 
-  "contact.studio": { en: "The Studio", ar: "الاستوديو" },
   "contact.vcard": { en: "Save contact (.vcf)", ar: "حفظ جهة الاتصال" },
-  "contact.downloadPdf": { en: "Download PDF résumé", ar: "تنزيل السيرة PDF" },
-  "contact.print": { en: "Print / Save as PDF", ar: "طباعة / حفظ PDF" },
   "contact.qrNote": { en: "Scan to open this CV on any device", ar: "امسح لفتح السيرة على أي جهاز" },
   "contact.actionsNote": {
     en: "Ready to start a project? Grab a copy of the résumé, save the contact, or head to the studio to see the full body of work.",
@@ -97,27 +97,35 @@ const I18nContext = createContext<{
 export function I18nProvider({ children }: { children: React.ReactNode }) {
   const [lang, setLangState] = useState<Lang>("en");
 
-  useEffect(() => {
-    let initial: Lang = "en";
-    try {
-      const saved = localStorage.getItem("bm-lang") as Lang | null;
-      if (saved === "ar" || saved === "en") initial = saved;
-      else {
-        const n = (navigator.language || "en").toLowerCase();
-        initial = n.indexOf("ar") === 0 ? "ar" : "en";
-        localStorage.setItem("bm-lang", initial);
-      }
-    } catch {}
-    setLangState(initial);
+  // Before paint: an Arabic visitor should not watch the page flip.
+  useIsoLayoutEffect(() => {
+    const saved = localStorage.getItem("bm-lang") as Lang | null;
+    if (saved === "ar" || saved === "en") {
+      setLangState(saved);
+    } else {
+      const n = (navigator.language || "en").toLowerCase();
+      const detected: Lang = n.indexOf("ar") === 0 ? "ar" : "en";
+      setLangState(detected);
+      try {
+        localStorage.setItem("bm-lang", detected);
+      } catch {}
+    }
   }, []);
 
-  useEffect(() => {
+  // The boot script in the layout sets lang and dir before hydration, so this
+  // only follows real changes (the first run would undo it for Arabic).
+  const first = useRef(true);
+  useIsoLayoutEffect(() => {
+    if (first.current) {
+      first.current = false;
+      return;
+    }
     document.documentElement.lang = lang;
     document.documentElement.dir = lang === "ar" ? "rtl" : "ltr";
   }, [lang]);
 
   const setLang = useCallback((l: Lang) => {
-    setLangState(l);
+    viewTransition(() => flushSync(() => setLangState(l)));
     try {
       localStorage.setItem("bm-lang", l);
     } catch {}

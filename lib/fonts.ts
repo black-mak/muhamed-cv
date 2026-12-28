@@ -39,4 +39,6 @@ export const asalArabic = localFont({
   src: [{ path: "../public/fonts/asal-arabic.woff2", weight: "500", style: "normal" }],
   variable: "--font-ar",
   display: "swap",
+  // No Arial stand-in: it would catch every Latin letter in Arabic mode.
+  adjustFontFallback: false,
 });

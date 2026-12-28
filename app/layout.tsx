@@ -1,13 +1,17 @@
 import type { Metadata, Viewport } from "next";
+import "./tw-base.css";
+import "./tokens.css";
+import "./base.css";
+import "./motion.css";
 import "./globals.css";
+import "./tw-utilities.css";
+import { motionCss } from "@/lib/motion";
 import { unityHeadline, unityText, plexMono, asalArabic } from "@/lib/fonts";
 import { I18nProvider } from "@/lib/i18n";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
-import Effects from "@/components/Effects";
-import MagicLayer from "@/components/MagicLayer";
-import WhatsAppFloat from "@/components/WhatsAppFloat";
-import SmoothScroll from "@/components/SmoothScroll";
+import Dock from "@/components/Dock";
+import MotionRoot from "@/components/motion/MotionRoot";
 import CommandPalette from "@/components/CommandPalette";
 import { profile, STUDIO_URL } from "@/lib/data";
 import { Analytics } from "@vercel/analytics/react";
@@ -98,6 +102,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       className={`${unityHeadline.variable} ${unityText.variable} ${plexMono.variable} ${asalArabic.variable}`}
     >
       <head>
+        <style dangerouslySetInnerHTML={{ __html: motionCss }} />
         <script dangerouslySetInnerHTML={{ __html: boot }} />
         <link rel="preconnect" href={STUDIO_URL} />
         <script
@@ -107,19 +112,17 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       </head>
       <body>
         <a
-          href="#top"
-          className="sr-only focus:not-sr-only focus:fixed focus:left-2 focus:top-2 focus:z-[300] focus:border focus:border-line-strong focus:bg-bg focus:px-4 focus:py-2 focus:text-ink"
+          href="#content"
+          className="sr-only focus:not-sr-only focus:fixed focus:start-3 focus:top-3 focus:z-[300] focus:bg-ink focus:px-5 focus:py-3 focus:font-bold focus:text-bg"
         >
           Skip to content
         </a>
         <I18nProvider>
-          <SmoothScroll />
-          <Effects />
-          <MagicLayer />
+          <MotionRoot />
           <Header />
-          <main className="pt-[76px]">{children}</main>
+          <main id="content">{children}</main>
           <Footer />
-          <WhatsAppFloat />
+          <Dock />
           <CommandPalette />
         </I18nProvider>
         {process.env.VERCEL === "1" ? <Analytics /> : null}
