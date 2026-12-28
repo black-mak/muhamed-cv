@@ -1,17 +1,24 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import dynamic from "next/dynamic";
 import Image from "next/image";
-import { motion, AnimatePresence } from "framer-motion";
+import { useCallback, useState } from "react";
 import { useI18n } from "@/lib/i18n";
 import { STUDIO_URL } from "@/lib/data";
+import { STAGGER } from "@/lib/motion";
 import { sound } from "@/lib/sound";
+import { viewTransition } from "@/lib/transition";
+import { flushSync } from "react-dom";
 import { assetPath } from "@/lib/basePath";
-import Reveal from "./Reveal";
+import SectionHead from "./SectionHead";
+import { Go } from "./motion/Icon";
+import Reveal from "./motion/Reveal";
+
+const Inspector = dynamic(() => import("./Inspector"), { ssr: false });
 
 type Category = "all" | "identity" | "calligraphy" | "apparel";
 
-type MarkItem = {
+export type MarkItem = {
   id: string;
   category: Category;
   title: { en: string; ar: string };
@@ -110,282 +117,86 @@ const CATEGORIES: { id: Category; label: { en: string; ar: string } }[] = [
   { id: "apparel", label: { en: "Apparel & Lifestyle", ar: "الأزياء ونمط الحياة" } },
 ];
 
-function MarkInspectorModal({
-  mark,
-  onClose,
-}: {
-  mark: MarkItem;
-  onClose: () => void;
-}) {
-  const { lang, pick } = useI18n();
-  const [showGrid, setShowGrid] = useState(true);
-
-  useEffect(() => {
-    sound.click("soft");
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") {
-        sound.click("crisp");
-        onClose();
-      }
-    };
-    document.addEventListener("keydown", onKey);
-    document.body.style.overflow = "hidden";
-    return () => {
-      document.removeEventListener("keydown", onKey);
-      document.body.style.overflow = "";
-    };
-  }, [onClose]);
-
-  return (
-    <motion.div
-      initial={{ opacity: 0 }}
-      animate={{ opacity: 1 }}
-      exit={{ opacity: 0 }}
-      className="fixed inset-0 z-[220] flex items-center justify-center p-4 bg-black/85 backdrop-blur-xl"
-      role="dialog"
-      aria-modal="true"
-    >
-      <div className="absolute inset-0 cursor-pointer" onClick={onClose} />
-      <motion.div
-        initial={{ scale: 0.95, opacity: 0, y: 10 }}
-        animate={{ scale: 1, opacity: 1, y: 0 }}
-        exit={{ scale: 0.95, opacity: 0, y: 10 }}
-        transition={{ duration: 0.25, ease: [0.22, 1, 0.36, 1] }}
-        className="relative z-10 w-full max-w-3xl border border-line-strong bg-bg shadow-2xl p-6 sm:p-8"
-      >
-        <div className="flex items-center justify-between border-b border-line pb-4 mb-6">
-          <div className="flex items-center gap-2">
-            <span className="mono text-xs text-seal font-semibold">
-              {lang === "ar" ? "فحص تشريحي معماري" : "ARCHITECTURAL MARK INSPECTOR"}
-            </span>
-            <span className="text-line-strong">/</span>
-            <span className="mono text-xs text-muted">{mark.id}</span>
-          </div>
-          <div className="flex items-center gap-3">
-            <button
-              type="button"
-              onClick={() => {
-                sound.click("soft");
-                setShowGrid((v) => !v);
-              }}
-              className={`mono text-[0.65rem] px-2.5 py-1 border transition-colors ${
-                showGrid
-                  ? "border-seal text-seal bg-seal/10 font-bold"
-                  : "border-line text-muted hover:border-ink"
-              }`}
-            >
-              {lang === "ar" ? "الشبكة الهندسية" : "Geometry Grid"}
-            </button>
-            <button
-              type="button"
-              onClick={() => {
-                sound.click("crisp");
-                onClose();
-              }}
-              className="grid h-8 w-8 place-items-center border border-line text-lg hover:border-ink"
-            >
-              ×
-            </button>
-          </div>
-        </div>
-
-        {/* Visual Inspection Canvas */}
-        <div className="relative aspect-[16/10] w-full overflow-hidden border border-line bg-surface flex items-center justify-center">
-          <Image
-            src={mark.image}
-            alt={pick(mark.title)}
-            fill
-            sizes="700px"
-            className="object-contain p-4"
-          />
-
-          {/* Mathematical Overlay Grid */}
-          {showGrid && (
-            <div
-              className="pointer-events-none absolute inset-0 opacity-40"
-              style={{
-                backgroundImage:
-                  "linear-gradient(to right, rgba(201,162,39,0.3) 1px, transparent 1px), linear-gradient(to bottom, rgba(201,162,39,0.3) 1px, transparent 1px)",
-                backgroundSize: "32px 32px",
-              }}
-            >
-              <div className="absolute inset-0 flex items-center justify-center">
-                <div className="h-48 w-48 rounded-full border border-dashed border-seal/60" />
-                <div className="absolute h-full w-px bg-seal/50" />
-                <div className="absolute w-full h-px bg-seal/50" />
-              </div>
-            </div>
-          )}
-        </div>
-
-        {/* Technical Anatomy Notes */}
-        <div className="mt-6 space-y-3">
-          <div className="flex items-baseline justify-between">
-            <h3 className="text-xl font-bold text-ink">{pick(mark.title)}</h3>
-            <span className="mono text-xs text-seal font-semibold">● {pick(mark.craft)}</span>
-          </div>
-          <p className="text-sm text-muted leading-relaxed">{pick(mark.geometry)}</p>
-        </div>
-
-        <div className="mt-6 pt-4 border-t border-line flex items-center justify-between">
-          <span className="mono text-[0.65rem] text-faint">
-            Standard: Optical Density · Precision Cuts · Zero Clutter
-          </span>
-          <a
-            href={mark.link}
-            target="_blank"
-            rel="noopener noreferrer"
-            onClick={() => sound.click("crisp")}
-            className="mono text-xs uppercase tracking-wider text-seal hover:underline inline-flex items-center gap-1.5 font-bold"
-          >
-            <span>{lang === "ar" ? "دراسة الحالة الكاملة بالاستوديو" : "Full Studio Case"}</span>
-            <span>↗</span>
-          </a>
-        </div>
-      </motion.div>
-    </motion.div>
-  );
-}
-
 export default function WorkTeaser() {
   const { lang, pick } = useI18n();
+  const ar = lang === "ar";
   const [filter, setFilter] = useState<Category>("all");
-  const [inspectMark, setInspectMark] = useState<MarkItem | null>(null);
-
-  const filtered = filter === "all"
-    ? FEATURED_MARKS
-    : FEATURED_MARKS.filter((m) => m.category === filter);
+  const [mark, setMark] = useState<MarkItem | null>(null);
+  const close = useCallback(() => setMark(null), []);
 
   return (
-    <section id="selected-work" className="section border-b border-line bg-surface/30">
+    <section id="selected-work" className="section border-t border-line">
       <div className="container">
-        <Reveal>
-          <div className="flex flex-col justify-between gap-4 md:flex-row md:items-end">
-            <div>
-              <span className="eyebrow block">
-                {lang === "ar" ? "٠٢ / نبذة من الأعمال" : "02 / SELECTED MARKS"}
-              </span>
-              <h2 className="display mt-4 text-[clamp(2.2rem,5vw,3.8rem)]">
-                {lang === "ar" ? "أثر العلامة في الواقع." : "Proof in the mark."}
-              </h2>
-            </div>
-            <p className="lede max-w-[44ch] text-[0.95rem]">
-              {lang === "ar"
-                ? "نماذج مختارة من الشعارات والخط العربي الحر المصممة لتعيش على الورق والشاشة واللافتات، بهندسة بصرية مقاومة للزمن."
-                : "A curated preview of identities engineered to survive from a 16px favicon to a facade sign."}
-            </p>
-          </div>
-        </Reveal>
+        <SectionHead
+          index={ar ? "نبذة من الأعمال" : "Selected marks"}
+          title={ar ? "أثر العلامة في الواقع." : "Proof in the mark."}
+          note={
+            ar
+              ? "نماذج مختارة من الشعارات والخط العربي الحر المصممة لتعيش على الورق والشاشة واللافتات، بهندسة بصرية مقاومة للزمن."
+              : "A curated preview of identities engineered to survive from a 16px favicon to a facade sign."
+          }
+        />
 
-        {/* Dynamic Category Filter Pills */}
-        <Reveal delay={0.08}>
-          <div className="mt-10 flex flex-wrap items-center gap-2 border-b border-line pb-6">
-            {CATEGORIES.map((cat) => {
-              const active = filter === cat.id;
-              return (
-                <button
-                  key={cat.id}
-                  onClick={() => {
-                    sound.click("soft");
-                    setFilter(cat.id);
-                  }}
-                  className={`border px-3.5 py-1.5 mono text-[0.66rem] uppercase tracking-wider transition-all duration-200 ${
-                    active
-                      ? "border-seal bg-seal text-black font-bold shadow-[0_2px_12px_rgba(201,162,39,0.35)]"
-                      : "border-line text-muted hover:border-ink hover:text-ink"
-                  }`}
-                >
-                  <span>{lang === "ar" ? cat.label.ar : cat.label.en}</span>
-                  {cat.id === "all" ? (
-                    <span className="ml-1.5 opacity-60">({FEATURED_MARKS.length})</span>
-                  ) : null}
-                </button>
-              );
-            })}
-          </div>
-        </Reveal>
-
-        {/* Responsive Grid of Marks */}
-        <motion.div layout className="mt-8 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
-          <AnimatePresence>
-            {filtered.map((mark) => (
-              <motion.div
-                key={mark.id}
-                layout
-                initial={{ opacity: 0, scale: 0.96 }}
-                animate={{ opacity: 1, scale: 1 }}
-                exit={{ opacity: 0, scale: 0.96 }}
-                transition={{ duration: 0.25 }}
-              >
-                <div
-                  onClick={() => {
-                    sound.click("pop");
-                    setInspectMark(mark);
-                  }}
-                  className="group block border border-line bg-bg p-3.5 transition-all duration-500 hover:-translate-y-1.5 hover:border-ink hover:shadow-[0_12px_36px_rgba(0,0,0,0.45)] cursor-pointer"
-                >
-                  <div className="relative aspect-[4/3] w-full overflow-hidden border border-line bg-surface">
-                    <Image
-                      src={mark.image}
-                      alt={pick(mark.title)}
-                      fill
-                      sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
-                      className="object-cover transition-transform duration-700 group-hover:scale-105"
-                    />
-                    <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-bg/80 via-transparent to-transparent opacity-60 transition-opacity group-hover:opacity-30" />
-                    <span className="absolute bottom-2.5 right-2.5 bg-ink px-2.5 py-1 mono text-[0.58rem] uppercase tracking-widest text-bg font-semibold opacity-90 sm:opacity-0 transition-opacity duration-300 group-hover:opacity-100 flex items-center gap-1">
-                      <span>{lang === "ar" ? "فحص معماري" : "Inspect Grid"}</span>
-                      <span>⊕</span>
-                    </span>
-                  </div>
-                  <div className="mt-4 px-1 pb-1">
-                    <div className="flex items-center justify-between">
-                      <span className="mono text-[0.62rem] text-faint">{mark.id}</span>
-                      <span className="mono text-[0.6rem] uppercase tracking-wider text-seal font-medium">
-                        ● {pick(mark.craft)}
-                      </span>
-                    </div>
-                    <h3 className="mt-1.5 text-base font-bold leading-snug text-ink group-hover:text-seal transition-colors">
-                      {pick(mark.title)}
-                    </h3>
-                    <p className="mt-1 mono text-[0.68rem] text-muted">
-                      {pick(mark.tag)}
-                    </p>
-                  </div>
-                </div>
-              </motion.div>
-            ))}
-          </AnimatePresence>
-        </motion.div>
-
-        <Reveal delay={0.2}>
-          <div className="mt-10 flex flex-col items-start justify-between gap-4 border-t border-line pt-6 sm:flex-row sm:items-center">
-            <span className="mono text-[0.68rem] uppercase tracking-wider text-muted">
-              {lang === "ar" ? "٥٠+ علامة تجارية منجزة منذ ٢٠١٤" : "50+ IDENTITY SYSTEMS DELIVERED SINCE 2014"}
-            </span>
-            <a
-              href={STUDIO_URL}
-              target="_blank"
-              rel="noopener noreferrer"
-              onClick={() => sound.click("crisp")}
-              className="text-link group inline-flex items-center gap-1.5 font-bold"
+        <div className="no-print mb-8 flex flex-wrap gap-2">
+          {CATEGORIES.map((c) => (
+            <button
+              key={c.id}
+              type="button"
+              aria-pressed={filter === c.id}
+              onClick={() => {
+                sound.click("soft");
+                viewTransition(() => flushSync(() => setFilter(c.id)));
+              }}
+              className="chip"
             >
-              <span>{lang === "ar" ? "استكشف أرشيف الاستوديو الكامل" : "Explore full archive in Studio"}</span>
-              <span className="transition-transform group-hover:translate-x-1">↗</span>
-            </a>
-          </div>
-        </Reveal>
-      </div>
+              {pick(c.label)}
+              {c.id === "all" ? <span className="opacity-70">{FEATURED_MARKS.length}</span> : null}
+            </button>
+          ))}
+        </div>
 
-      {/* Architectural Mark Inspector Modal */}
-      <AnimatePresence>
-        {inspectMark && (
-          <MarkInspectorModal
-            mark={inspectMark}
-            onClose={() => setInspectMark(null)}
-          />
-        )}
-      </AnimatePresence>
+        <ul className="grid grid-cols-1 gap-x-8 gap-y-12 sm:grid-cols-2 lg:grid-cols-3">
+          {FEATURED_MARKS.filter((m) => filter === "all" || m.category === filter).map((m, i) => (
+            <Reveal as="li" key={m.id} delay={(i % 3) * STAGGER.item} className="print-avoid-break">
+              <button
+                type="button"
+                data-cursor="zoom"
+                onClick={() => {
+                  sound.click("pop");
+                  setMark(m);
+                }}
+                aria-label={`${pick(m.title)}, ${ar ? "فحص معماري" : "Inspect Grid"}`}
+                className="group block w-full text-start"
+              >
+                <div data-tilt className="overflow-hidden bg-surface">
+                  <Image
+                    src={m.image}
+                    alt=""
+                    width={800}
+                    height={600}
+                    sizes="(max-width: 640px) 92vw, (max-width: 1024px) 46vw, 30vw"
+                    className="aspect-[4/3] w-full object-cover"
+                  />
+                </div>
+                <h3 className="t-3 mt-4">{pick(m.title)}</h3>
+                <p className="mt-1 text-muted">{pick(m.tag)}</p>
+                <p className="mt-1 text-[0.95rem] text-faint">{pick(m.craft)}</p>
+              </button>
+            </Reveal>
+          ))}
+        </ul>
+
+        <div className="mt-14 flex flex-wrap items-center justify-between gap-x-8 gap-y-3 border-t border-line pt-5">
+          <p className="text-muted">
+            {ar ? "٥٠+ علامة تجارية منجزة منذ ٢٠١٤" : "50+ identity systems delivered since 2014"}
+          </p>
+          <a href={STUDIO_URL} target="_blank" rel="noopener noreferrer" onClick={() => sound.click("crisp")} className="link">
+            {ar ? "استكشف أرشيف الاستوديو الكامل" : "Explore full archive in Studio"}
+            <Go />
+          </a>
+        </div>
+      </div>
+      <Inspector mark={mark} onClose={close} />
     </section>
   );
 }
