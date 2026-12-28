@@ -7,7 +7,7 @@ import { profile } from "@/lib/data";
 import { sound } from "@/lib/sound";
 import { Go } from "./motion/Icon";
 
-/** One floating control in place of the two that covered each other. */
+/** One floating control in place of the two that covered each other. Phones get the WhatsApp button alone. */
 export default function Dock() {
   const { t } = useI18n();
   const [show, setShow] = useState(false);
@@ -38,7 +38,7 @@ export default function Dock() {
         show ? "" : "translate-y-6 opacity-0"
       }`}
     >
-      <Link href="/#contact" onClick={() => sound.click("crisp")} className="btn btn-light">
+      <Link href="/#contact" onClick={() => sound.click("crisp")} className="btn btn-light max-sm:hidden">
         {t("nav.contact")}
         <Go />
       </Link>
