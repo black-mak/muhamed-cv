@@ -90,17 +90,17 @@ export default function Contact() {
               </a>
             </div>
             <a
-              href="https://muhamed-cv.vercel.app"
+              href="https://black-mak.github.io/cv/"
               target="_blank"
               rel="noopener noreferrer"
               className="mt-8 hidden items-center gap-5 border-t border-line pt-6 sm:flex"
             >
               {/* A static, scannable vector. */}
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={assetPath("/qr-cv.svg")} alt="QR code, muhamed-cv.vercel.app" width="104" height="104" className="shrink-0" />
+              <img src={assetPath("/qr-cv.svg")} alt="QR code, black-mak.github.io/cv" width="104" height="104" className="shrink-0" />
               <span className="text-[0.95rem] text-muted">
                 {t("contact.qrNote")}
-                <span className="latin force-ltr mt-1 block font-bold !leading-normal text-ink">muhamed-cv.vercel.app</span>
+                <span className="latin force-ltr mt-1 block font-bold !leading-normal text-ink">black-mak.github.io/cv</span>
               </span>
             </a>
           </Reveal>

@@ -101,15 +101,15 @@ export default function IllustratorTool() {
 
         <div className="grid grid-cols-1 gap-x-12 gap-y-12 lg:grid-cols-12">
           <Reveal as="figure" className="lg:col-span-7">
-            <blockquote className="lede !max-w-[62ch] text-ink">{pick(STATEMENT)}</blockquote>
-            <figcaption className="mt-5 text-muted">
+            <blockquote className="max-w-[62ch] text-[clamp(0.95rem,1.15vw,1.0625rem)] font-normal leading-[1.7] text-ink/90">{pick(STATEMENT)}</blockquote>
+            <figcaption className="mt-4 text-[0.875rem] text-muted">
               {ar ? "بيان المطور والمصمم — محمد علاء" : "Developer & designer statement — Muhamed Alaa"}
             </figcaption>
           </Reveal>
           <Reveal className="lg:col-span-5">
-            <dl dir="ltr" className="latin border-t border-line !leading-normal">
+            <dl dir="ltr" className="latin border-t border-line text-[0.9rem] !leading-normal">
               {SPECS.map(([k, v]) => (
-                <div key={k} className="flex flex-wrap justify-between gap-x-6 border-b border-line py-3">
+                <div key={k} className="flex flex-wrap justify-between gap-x-6 border-b border-line py-2.5">
                   <dt className="text-muted">{k}</dt>
                   <dd className="font-bold">{v}</dd>
                 </div>
@@ -118,13 +118,13 @@ export default function IllustratorTool() {
           </Reveal>
         </div>
 
-        <ul className="mt-[clamp(3rem,6vw,5rem)] grid grid-cols-1 gap-x-12 md:grid-cols-2">
+        <ul className="mt-[clamp(2.5rem,5vw,4rem)] grid grid-cols-1 gap-x-12 md:grid-cols-2">
           {MODULES.map((m) => (
-            <Reveal as="li" key={m.id} className="print-avoid-break border-t border-line-strong py-7">
+            <Reveal as="li" key={m.id} className="print-avoid-break border-t border-line-strong py-6">
               <p className="label text-faint">{ar ? m.tagAr : m.tagEn}</p>
-              <h3 className="t-3 mt-2">{ar ? m.titleAr : m.titleEn}</h3>
-              <p className="mt-3 max-w-[58ch] text-muted">{ar ? m.descAr : m.descEn}</p>
-              <p className="mt-3 max-w-[58ch] text-[0.95rem]">{ar ? m.specAr : m.specEn}</p>
+              <h3 className="mt-2 text-[clamp(1.125rem,1.4vw,1.3rem)] font-bold leading-snug tracking-[-0.01em]">{ar ? m.titleAr : m.titleEn}</h3>
+              <p className="mt-2 max-w-[58ch] text-[0.95rem] leading-relaxed text-muted">{ar ? m.descAr : m.descEn}</p>
+              <p className="mt-2.5 max-w-[58ch] text-[0.85rem] leading-relaxed text-faint">{ar ? m.specAr : m.specEn}</p>
             </Reveal>
           ))}
         </ul>

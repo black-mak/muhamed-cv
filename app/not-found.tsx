@@ -27,7 +27,7 @@ export default function NotFound() {
           <Go />
         </Link>
         <a
-          href="https://black-mak.vercel.app/"
+          href="https://black-mak.github.io/"
           target="_blank"
           rel="noopener noreferrer"
           className="btn btn-ghost"

@@ -42,7 +42,7 @@ const MILESTONES = [
 export default function Experience() {
   const { t, pick, lang } = useI18n();
   const ar = lang === "ar";
-  const row = "print-avoid-break grid grid-cols-1 gap-x-12 gap-y-4 border-t border-line py-[clamp(1.75rem,3.4vw,3.25rem)] lg:grid-cols-12";
+  const row = "print-avoid-break grid grid-cols-1 gap-x-12 gap-y-4 border-t border-line py-[clamp(1.5rem,2.75vw,2.5rem)] lg:grid-cols-12";
 
   return (
     <section id="experience" className="section border-t border-line bg-surface">
@@ -53,23 +53,23 @@ export default function Experience() {
           {experience.map((job) => (
             <Reveal as="li" key={job.from} className={row}>
               <div className="lg:col-span-3">
-                <p className="t-3 tabular-nums">
+                <p className="text-[clamp(1rem,1.2vw,1.125rem)] font-normal leading-snug tabular-nums text-ink">
                   {job.from} — {pick(job.to)}
                 </p>
-                <p className="mt-1 text-muted">{pick(job.tag)}</p>
+                <p className="mt-1 text-[0.875rem] text-muted">{pick(job.tag)}</p>
               </div>
               <div className="lg:col-span-9">
-                <h3 className="t-3">{pick(job.role)}</h3>
-                <p className="mt-1.5 text-muted">
+                <h3 className="text-[clamp(1.125rem,1.4vw,1.3rem)] font-bold leading-snug tracking-[-0.01em]">{pick(job.role)}</h3>
+                <p className="mt-1 text-[0.95rem] leading-relaxed text-muted">
                   {pick(job.org)}
                   <span className="mx-2 text-faint" aria-hidden="true">
                     /
                   </span>
                   {pick(job.place)}
                 </p>
-                <ul className="mt-5 grid grid-cols-1 gap-x-12 gap-y-3.5 xl:grid-cols-2">
+                <ul className="mt-4 grid grid-cols-1 gap-x-12 gap-y-2.5 xl:grid-cols-2">
                   {job.bullets.map((b) => (
-                    <li key={b.en} className="relative max-w-[62ch] ps-5 before:absolute before:start-0 before:top-[0.72em] before:h-px before:w-2.5 before:bg-ink">
+                    <li key={b.en} className="relative max-w-[62ch] ps-5 text-[0.95rem] leading-relaxed text-ink/90 before:absolute before:start-0 before:top-[0.75em] before:h-px before:w-2.5 before:bg-ink">
                       {pick(b)}
                     </li>
                   ))}
@@ -80,7 +80,7 @@ export default function Experience() {
         </ol>
 
         <Reveal className="border-t border-line-strong pt-8">
-          <h3 className="t-3">{ar ? "مسار التطور المهني (٢٠١٤ — ٢٠٢٦)" : "Career trajectory & milestones"}</h3>
+          <h3 className="text-[clamp(1.2rem,1.65vw,1.45rem)] font-bold leading-tight tracking-[-0.01em]">{ar ? "مسار التطور المهني (٢٠١٤ — ٢٠٢٦)" : "Career trajectory & milestones"}</h3>
           <ol className="mt-6 grid grid-cols-1 gap-x-8 sm:grid-cols-2 lg:grid-cols-5">
             {MILESTONES.map((m) => (
               <li key={m.years} className="print-avoid-break border-t border-line py-4">
@@ -95,7 +95,7 @@ export default function Experience() {
         </Reveal>
 
         <Reveal className="mt-[clamp(3rem,6vw,5rem)]">
-          <h3 className="t-3">{t("section.education")}</h3>
+          <h3 className="text-[clamp(1.2rem,1.65vw,1.45rem)] font-bold leading-tight tracking-[-0.01em]">{t("section.education")}</h3>
           <ul className="mt-6 grid grid-cols-1 gap-x-12 md:grid-cols-2">
             {education.map((edu) => (
               <li key={edu.from} className="print-avoid-break border-t border-line py-5">
