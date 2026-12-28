@@ -1,167 +1,106 @@
 "use client";
 
-import { useEffect, useState, useRef } from "react";
 import Image from "next/image";
-import { motion, useMotionValue, useSpring, useTransform } from "framer-motion";
+import { useEffect, useState, type CSSProperties } from "react";
 import { useI18n } from "@/lib/i18n";
-import { profile, hero } from "@/lib/data";
+import { hero, profile, stats } from "@/lib/data";
 import { sound } from "@/lib/sound";
 import { assetPath } from "@/lib/basePath";
-import Reveal from "./Reveal";
-import RoleRotator from "./RoleRotator";
+import { Down, Go } from "./motion/Icon";
 
-export default function Hero() {
-  const { lang, pick } = useI18n();
-  const [cairoTime, setCairoTime] = useState<string>("");
+const at = (i: number) => ({ "--i": i }) as CSSProperties;
 
-  // Live Cairo Local Time (UTC+2 / EET)
+function CairoTime() {
+  const [time, setTime] = useState("");
   useEffect(() => {
-    const updateTime = () => {
-      try {
-        const d = new Intl.DateTimeFormat("en-US", {
+    const read = () =>
+      setTime(
+        new Intl.DateTimeFormat("en-US", {
           timeZone: "Africa/Cairo",
           hour: "2-digit",
           minute: "2-digit",
           hour12: true,
-        }).format(new Date());
-        setCairoTime(d);
-      } catch {
-        setCairoTime("04:00 AM");
-      }
-    };
-    updateTime();
-    const interval = setInterval(updateTime, 1000 * 30);
-    return () => clearInterval(interval);
+        }).format(new Date())
+      );
+    read();
+    const id = setInterval(read, 30_000);
+    return () => clearInterval(id);
   }, []);
+  // Reserved width: the clock arrives without moving the line.
+  return (
+    <span className="force-ltr inline-block min-w-[8ch] tabular-nums" suppressHydrationWarning>
+      {time}
+    </span>
+  );
+}
 
-  // 3D Portrait Tilt
-  const cardRef = useRef<HTMLDivElement>(null);
-  const mx = useMotionValue(0);
-  const my = useMotionValue(0);
-  const springConfig = { damping: 20, stiffness: 200 };
-  const rotateX = useSpring(useTransform(my, [-0.5, 0.5], [10, -10]), springConfig);
-  const rotateY = useSpring(useTransform(mx, [-0.5, 0.5], [-10, 10]), springConfig);
-
-  const handleMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
-    if (!cardRef.current) return;
-    const rect = cardRef.current.getBoundingClientRect();
-    const x = (e.clientX - rect.left) / rect.width - 0.5;
-    const y = (e.clientY - rect.top) / rect.height - 0.5;
-    mx.set(x);
-    my.set(y);
-  };
-
-  const handleMouseLeave = () => {
-    mx.set(0);
-    my.set(0);
-  };
+/** Name, role and the way to get in touch, all inside the first screen. */
+export default function Hero() {
+  const { lang, pick } = useI18n();
+  const ar = lang === "ar";
 
   return (
-    <section
-      id="top"
-      className="relative overflow-hidden border-b border-line pt-[clamp(6rem,14vh,10rem)] pb-[clamp(3rem,7vw,6rem)]"
-    >
-      <div className="absolute inset-0 hero-grid opacity-60 pointer-events-none" aria-hidden="true" />
-
+    <section id="top" className="cv-hero relative overflow-hidden pb-[clamp(2.5rem,5vw,4.5rem)] pt-[clamp(7rem,14vh,9.5rem)]">
+      <div className="rules pointer-events-none absolute inset-0" aria-hidden="true" />
       <div className="container relative">
-        {/* Top Heartbeat / Cairo Pulse Banner */}
-        <Reveal tier="feedback">
-          <div className="mb-6 inline-flex flex-wrap items-center gap-2.5 border border-line-strong bg-surface/70 px-3 py-1.5 backdrop-blur-sm mono text-[0.62rem] uppercase tracking-widest text-muted">
-            <span className="relative flex h-2 w-2">
-              <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-seal opacity-75"></span>
-              <span className="relative inline-flex h-2 w-2 rounded-full bg-seal"></span>
-            </span>
-            <span className="text-ink font-semibold">
-              {lang === "ar" ? "متاح لمشاريع مختارة" : "Available for Select Commissions"}
-            </span>
-            <span className="text-faint">·</span>
-            <span>{lang === "ar" ? "القاهرة" : "Cairo, EG"} {cairoTime ? `(${cairoTime})` : ""}</span>
-          </div>
-        </Reveal>
+        <p className="label">{pick(hero.kicker)}</p>
+        <h1 className="display cv-name settle mt-5">{pick(profile.name)}</h1>
+        <p className="t-3 mt-4">{pick(profile.role)}</p>
 
-        <div className="flex flex-col-reverse items-start gap-12 md:flex-row md:items-center md:justify-between">
-          {/* text column */}
-          <div className="flex-1">
-            <Reveal>
-              <span className="eyebrow kicker-shimmer" data-words>{pick(hero.kicker)}</span>
-            </Reveal>
-
-            <Reveal delay={0.06}>
-              <h1 className="display mt-6 text-[clamp(2.6rem,8vw,6.4rem)]">
-                {pick(profile.name)}
-              </h1>
-            </Reveal>
-
-            <Reveal delay={0.12}>
-              <p className="mt-3 text-[clamp(1.4rem,3.4vw,2.4rem)] font-bold leading-[1.05]">
-                {pick(hero.lead)} <span>{pick(hero.outline)}</span>
-              </p>
-            </Reveal>
-
-            <Reveal delay={0.18}>
-              <div className="mt-6">
-                <RoleRotator />
-              </div>
-            </Reveal>
-
-            <Reveal delay={0.24}>
-              <p className="lede mt-7">{pick(hero.sub)}</p>
-            </Reveal>
-
-            <Reveal delay={0.3}>
-              <div className="mt-9 flex flex-wrap items-center gap-x-7 gap-y-4">
-                <a
-                  href="#contact"
-                  data-magnetic
-                  onClick={() => sound.click("crisp")}
-                  className="btn btn-light"
-                >
-                  <span>{lang === "ar" ? "تواصل معي" : "Get in touch"}</span>
-                  <span aria-hidden="true">↗</span>
-                </a>
-                <a
-                  href={`mailto:${profile.email}`}
-                  onClick={() => sound.click("soft")}
-                  className="text-link force-ltr"
-                >
-                  {profile.email}
-                </a>
-              </div>
-            </Reveal>
-          </div>
-
-          {/* portrait — 3D interactive tilt frame */}
-          <Reveal delay={0.2} className="w-[62%] max-w-[300px] shrink-0 self-center md:w-[320px]">
-            <motion.div
-              ref={cardRef}
-              style={{ rotateX, rotateY, perspective: 1000 }}
-              onMouseMove={handleMouseMove}
-              onMouseLeave={handleMouseLeave}
-              onMouseEnter={() => sound.click("soft")}
-              className="portrait-settle group relative aspect-[3/4] border border-line bg-surface p-2 shadow-2xl transition-shadow duration-500 hover:shadow-[0_20px_60px_rgba(0,0,0,0.5)] cursor-pointer"
-            >
-              <div className="relative h-full w-full overflow-hidden">
-                <Image
-                  src={assetPath("/portrait.webp")}
-                  alt={pick(profile.name)}
-                  fill
-                  priority
-                  sizes="(max-width: 768px) 62vw, 320px"
-                  className="object-cover object-top grayscale contrast-[1.08] transition-all duration-700 group-hover:grayscale-0 group-hover:scale-105"
-                />
-                <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-bg/70 via-transparent to-transparent" />
-                {/* dynamic specular sheen highlight */}
-                <div className="pointer-events-none absolute inset-0 bg-gradient-to-br from-white/10 via-transparent to-transparent opacity-0 transition-opacity duration-500 group-hover:opacity-100" />
-              </div>
-              {/* corner ticks */}
-              <span className="pointer-events-none absolute -left-[1px] -top-[1px] h-4 w-4 border-l border-t border-ink" />
-              <span className="pointer-events-none absolute -bottom-[1px] -right-[1px] h-4 w-4 border-b border-r border-ink" />
-              <span className="absolute bottom-3 left-3 mono text-[0.55rem] uppercase tracking-[0.2em] text-ink/80">
-                {profile.alias} · EST. {profile.established}
+        <div className="mt-[clamp(2rem,4.5vw,4rem)] grid grid-cols-1 gap-x-12 gap-y-10 md:grid-cols-12">
+          <div className="settle md:col-span-7 lg:col-span-6" style={at(1)}>
+            <p className="t-3 max-w-[26ch]">
+              {pick(hero.lead)} {pick(hero.outline)}
+            </p>
+            <p className="lede mt-5">{pick(hero.sub)}</p>
+            <div className="no-print mt-8 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
+              <a href="#contact" data-magnetic onClick={() => sound.click("crisp")} className="btn btn-light">
+                {ar ? "تواصل معي" : "Get in touch"}
+                <Go />
+              </a>
+              <a href={profile.cvPdf} download="Muhamed-Alaa-Visual-CV.pdf" onClick={() => sound.click("soft")} className="btn btn-ghost">
+                {ar ? "تحميل السيرة الذاتية البصرية (PDF)" : "Executive Visual CV (PDF)"}
+                <Down />
+              </a>
+            </div>
+            <a href={`mailto:${profile.email}`} className="link force-ltr latin mt-6">
+              {profile.email}
+            </a>
+            <p className="no-print mt-6 text-muted">
+              {ar ? "متاح لمشاريع مختارة" : "Available for Select Commissions"}
+              <span className="mx-2 text-faint" aria-hidden="true">
+                /
               </span>
-            </motion.div>
-          </Reveal>
+              {ar ? "القاهرة" : "Cairo, EG"} <CairoTime />
+            </p>
+          </div>
+
+          <figure className="settle no-print w-[min(62vw,15rem)] md:col-span-4 md:col-start-9 md:w-full md:max-w-[22rem] md:justify-self-end" style={at(2)}>
+            <div data-tilt>
+              <Image
+                src={assetPath("/portrait.webp")}
+                alt={pick(profile.name)}
+                width={640}
+                height={853}
+                priority
+                sizes="(max-width: 768px) 62vw, 352px"
+                className="aspect-[3/4] w-full bg-surface object-cover object-top grayscale"
+              />
+            </div>
+            <figcaption className="label latin mt-3 text-faint">
+              {profile.alias} · EST. {profile.established}
+            </figcaption>
+          </figure>
         </div>
+
+        <dl className="mt-[clamp(2.5rem,5vw,4.5rem)] grid grid-cols-1 border-t border-line-strong sm:grid-cols-3">
+          {stats.map((s) => (
+            <div key={s.value} className="flex items-baseline justify-between gap-6 border-line py-4 max-sm:border-b sm:block sm:py-6">
+              <dt className="latin display t-2 force-ltr rtl:text-right">{s.value}</dt>
+              <dd className="text-muted sm:mt-2">{pick(s.label)}</dd>
+            </div>
+          ))}
+        </dl>
       </div>
     </section>
   );

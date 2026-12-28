@@ -216,11 +216,6 @@ export const skills: SkillGroup[] = [
   },
 ];
 
-// The single quiet AI signal — lives here (Workflow) only, nowhere else.
-export const aiStack = [
-  "AI-Augmented Creative Workflow",
-];
-
 export type Cert = {
   year: string;
   years: string;
